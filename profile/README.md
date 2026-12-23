@@ -8,13 +8,13 @@ one per database engine.
 > Mainly for [`sq`](https://github.com/neilotoole/sq).
 > You can talk about it over here in the [discussions](https://github.com/orgs/sakiladb/discussions/1).
 
-Every image carries the same dataset: a uniform **16 tables + 7 views**, identical across engines,
-derived from the canonical MySQL Sakila (via [jOOQ](https://www.jooq.org/sakila)) and adapted to each
-engine. They exist primarily as test fixtures for [`sq`](https://github.com/neilotoole/sq), but
+Every image carries the same dataset: a uniform **16 tables + 7 views** (Cassandra has the tables
+only), derived from the canonical MySQL Sakila (via [jOOQ](https://www.jooq.org/sakila)) and adapted
+to each engine. They exist primarily as test fixtures for [`sq`](https://github.com/neilotoole/sq), but
 they're free for anyone to use.
 
 [`sq inspect`](https://sq.io/docs/inspect) shows the whole schema at a glance — tables, views, row
-counts, and columns. It's the same on every engine; here it is on the canonical
+counts, and columns. It's the same on almost every engine; here it is on the canonical
 [sakiladb/mysql](https://github.com/sakiladb/mysql) image:
 
 ```shell
@@ -49,9 +49,14 @@ staff_list                  view   2      ID, name, address, zip code, phone, ci
 ```
 
 > [!NOTE]
-> The schema is the same on every engine, with one exception: ClickHouse omits the binary
-> `staff.picture` column (it has no native binary type), so its `staff` table has 10 columns instead
-> of the usual 11. Every other engine, including Oracle, carries it.
+> The schema is the same on every engine, with two exceptions:
+>
+> - **ClickHouse** omits the binary `staff.picture` column (it has no native binary type), so its
+>   `staff` table has 10 columns instead of the usual 11. Every other engine, including Oracle,
+>   carries it.
+> - **Cassandra** has no views, because a Cassandra view can only read one table. It also lists each
+>   table's primary key columns first, then the others by name. See
+>   [its README](https://github.com/sakiladb/cassandra#differences-from-other-sakila-variants).
 
 ## Images
 
@@ -69,6 +74,7 @@ from whichever you prefer, and verify any image with
 | [SQL Server](https://github.com/sakiladb/sqlserver)  | [`sakiladb/sqlserver`](https://hub.docker.com/r/sakiladb/sqlserver)   | [`ghcr.io/sakiladb/sqlserver`](https://github.com/orgs/sakiladb/packages/container/package/sqlserver)   | `2017`, `2019`, **`2022`**                  | `amd64`                          |
 | [Oracle](https://github.com/sakiladb/oracle)         | [`sakiladb/oracle`](https://hub.docker.com/r/sakiladb/oracle)         | [`ghcr.io/sakiladb/oracle`](https://github.com/orgs/sakiladb/packages/container/package/oracle)         | `21`, **`23`**                              | `amd64` (all), `arm64` (`23`)    |
 | [ClickHouse](https://github.com/sakiladb/clickhouse) | [`sakiladb/clickhouse`](https://hub.docker.com/r/sakiladb/clickhouse) | [`ghcr.io/sakiladb/clickhouse`](https://github.com/orgs/sakiladb/packages/container/package/clickhouse) | `25.3`, `25.8`, `26.3`, `26.8`, **`26.11`** | `amd64`, `arm64`                 |
+| [Cassandra](https://github.com/sakiladb/cassandra)   | [`sakiladb/cassandra`](https://hub.docker.com/r/sakiladb/cassandra)   | [`ghcr.io/sakiladb/cassandra`](https://github.com/orgs/sakiladb/packages/container/package/cassandra)   | `4`, **`5`**                                | `amd64`, `arm64`                 |
 | [rqlite](https://github.com/sakiladb/rqlite)         | [`sakiladb/rqlite`](https://hub.docker.com/r/sakiladb/rqlite)         | [`ghcr.io/sakiladb/rqlite`](https://github.com/orgs/sakiladb/packages/container/package/rqlite)         | **`10`**                                    | `amd64`, `arm64`                 |
 
 The **bold** version is what `:latest` points at; every image is also tagged by its major version
